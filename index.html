@@ -1,0 +1,1913 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>学习养鸡</title>
+  <style>
+    :root{
+      --bg: #f3f8f2;         /* 淡浅绿色背景 */
+      --card: #ffffffcc;    /* 半透明白卡 */
+      --card2: #fffaf0;     /* 淡米色卡片 */
+      --text: #21302a;
+      --muted: #6b7a73;
+      --green: #3fbf76;
+      --green2: #2ea865;
+      --shadow: 0 10px 26px rgba(16, 24, 16, 0.08);
+      --border: rgba(33, 48, 42, 0.10);
+      --radius: 18px;
+      --danger: #e64545;
+    }
+
+    *{ box-sizing: border-box; }
+    body{
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color: var(--text);
+      background:
+        radial-gradient(900px 450px at 10% 0%, rgba(63, 191, 118, 0.14), transparent 50%),
+        radial-gradient(700px 400px at 90% 10%, rgba(246, 196, 74, 0.12), transparent 60%),
+        var(--bg);
+      padding: 16px;
+    }
+
+    .app{
+      max-width: 1100px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2; /* 背景层在更底下 */
+    }
+
+    /* 全局农村背景（背景小鸡会吃、会跑、会飞、会叫） */
+    #villageBg{
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(900px 420px at 10% 0%, rgba(63, 191, 118, 0.20), transparent 55%),
+        radial-gradient(700px 360px at 90% 10%, rgba(246, 196, 74, 0.16), transparent 60%),
+        linear-gradient(#f8fff7, #eef8ee);
+    }
+
+    #villageBg .bg-farm{
+      position: absolute;
+      left: -10%;
+      right: -10%;
+      bottom: -18%;
+      height: 60%;
+      background: linear-gradient(180deg, rgba(63,191,118,0.25), rgba(46,168,101,0.10));
+      border-top-left-radius: 60% 40%;
+      border-top-right-radius: 60% 40%;
+      transform: rotate(-2deg);
+      filter: saturate(1.05);
+    }
+
+    #villageBg .bg-road{
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      bottom: 0;
+      height: 28%;
+      background: rgba(205, 170, 120, 0.20);
+      border-radius: 999px;
+      transform: skewX(-8deg);
+      border: 1px solid rgba(33,48,42,0.04);
+    }
+
+    #villageBg .bg-fence{
+      position: absolute;
+      left: 14%;
+      bottom: 14%;
+      width: 72%;
+      height: 14%;
+      border-radius: 22px;
+      background: rgba(255,250,224,0.40);
+      border: 1px solid rgba(33,48,42,0.04);
+      overflow: hidden;
+      opacity: 0.8;
+    }
+    #villageBg .bg-fence::before{
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(33,48,42,0.06) 0px,
+          rgba(33,48,42,0.06) 2px,
+          transparent 2px,
+          transparent 14px
+        );
+      opacity: 0.85;
+    }
+
+    .vbg-chicken{
+      position: absolute;
+      opacity: 0.20;
+      transform-origin: 50% 50%;
+      filter: saturate(1.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 46px;
+      height: 46px;
+    }
+
+    #villageBg .vbg-chicken svg{
+      width: 46px;
+      height: 46px;
+      display: block;
+    }
+
+    .vbg-chicken.run{
+      animation: vbgRun 3.8s linear infinite;
+    }
+    @keyframes vbgRun{
+      0%{ transform: translateX(-10px) translateY(0) scaleX(1); }
+      45%{ transform: translateX(18px) translateY(0) scaleX(1); }
+      50%{ transform: translateX(18px) translateY(0) scaleX(-1); }
+      95%{ transform: translateX(-14px) translateY(0) scaleX(-1); }
+      100%{ transform: translateX(-10px) translateY(0) scaleX(1); }
+    }
+
+    .vbg-chicken.peck{
+      animation: vbgPeck 1.4s ease-in-out infinite;
+    }
+    @keyframes vbgPeck{
+      0%,100%{ transform: translateY(0) rotate(0deg) scale(1); }
+      45%{ transform: translateY(-3px) rotate(-8deg) scale(1.02); }
+      70%{ transform: translateY(0) rotate(0deg) scale(1); }
+    }
+
+    .vbg-chicken.fly{
+      animation: vbgFly 6s ease-in-out infinite;
+      opacity: 0.26;
+    }
+    @keyframes vbgFly{
+      0%{ transform: translateX(-40px) translateY(40px) scale(0.85); opacity: 0; }
+      12%{ opacity: 0.30; }
+      55%{ opacity: 0.30; }
+      100%{ transform: translateX(160px) translateY(-30px) scale(1.05); opacity: 0; }
+    }
+
+    .vbg-bubble{
+      position: absolute;
+      font-weight: 1000;
+      color: rgba(33,48,42,0.60);
+      background: rgba(255,255,255,0.55);
+      border: 1px solid rgba(33,48,42,0.08);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 14px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      animation: vbgBubbleUp 1700ms ease-out forwards;
+      opacity: 0;
+      z-index: 1;
+      backdrop-filter: blur(6px);
+    }
+    @keyframes vbgBubbleUp{
+      0%{ opacity: 0; transform: translate(-50%, -50%) translateY(6px) scale(0.96); }
+      15%{ opacity: 1; }
+      100%{ opacity: 0; transform: translate(-50%, -50%) translateY(-46px) scale(1.05); }
+    }
+
+    .vbg-food{
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+      animation: vbgFoodPop 900ms ease-out forwards;
+      filter: saturate(1.1);
+    }
+    @keyframes vbgFoodPop{
+      0%{ opacity: 0; transform: translate(-50%, -50%) translateY(6px) scale(0.85); }
+      15%{ opacity: 1; }
+      100%{ opacity: 0; transform: translate(-50%, -50%) translateY(-30px) scale(1.05); }
+    }
+
+    header{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .topline{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 10px 14px;
+    }
+
+    .feed{
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 0.2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feed b{
+      color: var(--green2);
+      font-size: 22px;
+    }
+
+    .resetAll{
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #2d3a33;
+      cursor: pointer;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .resetAll:hover{ transform: translateY(-1px); }
+
+    .main{
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .panel{
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      backdrop-filter: blur(6px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel-title{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 2;
+    }
+    .panel-title h2{
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.2px;
+    }
+    .subtle{
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .tasks{
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .task-config{
+      margin: 10px 0 12px;
+      padding: 12px;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(33,48,42,0.08);
+    }
+
+    .config-row{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .cfg-block{
+      flex: 1 1 220px;
+      min-width: 220px;
+    }
+
+    .cfg-label{
+      font-size: 13px;
+      font-weight: 950;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .cfg-input{
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(33,48,42,0.12);
+      background: #fff;
+      color: var(--text);
+      font-weight: 900;
+      outline: none;
+    }
+
+    .cfg-input:focus{
+      border-color: rgba(46, 168, 101, 0.55);
+      box-shadow: 0 0 0 4px rgba(46, 168, 101, 0.12);
+    }
+
+    .cfg-check{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 950;
+      color: #2d3a33;
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .cfg-check input{
+      width: 18px;
+      height: 18px;
+      accent-color: var(--green2);
+    }
+
+    .config-actions{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .config-save{
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: var(--green);
+      color: #fff;
+      font-weight: 1000;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(46, 168, 101, 0.25);
+      transition: transform 120ms ease, opacity 120ms ease;
+      white-space: nowrap;
+    }
+    .config-save:hover{ transform: translateY(-1px); }
+
+    .config-hint{
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .task-row{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 12px;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid rgba(33,48,42,0.08);
+    }
+
+    .task-row .label{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .task-row .label .tag{
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(63, 191, 118, 0.12);
+      color: #1f7d4a;
+      border: 1px solid rgba(63, 191, 118, 0.18);
+      font-weight: 900;
+    }
+
+    .task-row button{
+      border: none;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: var(--green);
+      color: #fff;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(46, 168, 101, 0.25);
+      transition: transform 120ms ease, opacity 120ms ease;
+      white-space: nowrap;
+    }
+    .task-row button:hover{
+      transform: translateY(-1px);
+    }
+    .task-row button:disabled{
+      cursor: not-allowed;
+      background: #9dd6b8;
+      box-shadow: none;
+      opacity: 0.8;
+      transform: none;
+    }
+
+    .encourage{
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px dashed rgba(63, 191, 118, 0.35);
+      background: rgba(63, 191, 118, 0.08);
+      font-weight: 900;
+      color: #1f7d4a;
+      text-align: center;
+    }
+
+    .chicken-grid{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .chicken-card{
+      position: relative;
+      padding: 14px 14px 12px;
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid rgba(33,48,42,0.08);
+      overflow: hidden;
+    }
+
+    .chicken-card{
+      cursor: pointer;
+    }
+
+    .rural-scene{
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .rural-sky{
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(800px 260px at 20% 0%, rgba(63, 191, 118, 0.16), transparent 55%),
+        radial-gradient(700px 240px at 90% 10%, rgba(246, 196, 74, 0.14), transparent 58%),
+        linear-gradient(#f7fbf6, #eef7f0);
+      opacity: 0.95;
+    }
+
+    .rural-grass{
+      position: absolute;
+      left: -10%;
+      right: -10%;
+      bottom: -18%;
+      height: 52%;
+      background: linear-gradient(180deg, rgba(63,191,118,0.22), rgba(46,168,101,0.10));
+      border-top-left-radius: 60% 40%;
+      border-top-right-radius: 60% 40%;
+      filter: saturate(1.1);
+    }
+
+    .rural-path{
+      position: absolute;
+      left: 18%;
+      width: 64%;
+      bottom: 0;
+      height: 26%;
+      background: rgba(205, 170, 120, 0.18);
+      border-radius: 999px;
+      transform: skewX(-10deg);
+    }
+
+    .rural-house{
+      position: absolute;
+      left: 10%;
+      bottom: 18%;
+      width: 110px;
+      height: 84px;
+      background: rgba(255, 250, 224, 0.55);
+      border: 1px solid rgba(33,48,42,0.08);
+      border-radius: 16px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.05);
+      opacity: 0.75;
+    }
+    .rural-house::before{
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: -24px;
+      height: 28px;
+      background: rgba(255, 196, 74, 0.35);
+      border-radius: 10px 10px 4px 4px;
+      transform: rotate(1deg);
+      border: 1px solid rgba(33,48,42,0.06);
+    }
+    .rural-house::after{
+      content: "";
+      position: absolute;
+      bottom: 20px;
+      left: 42px;
+      width: 24px;
+      height: 30px;
+      background: rgba(33,48,42,0.10);
+      border-radius: 6px;
+    }
+
+    .bg-cloud{
+      position: absolute;
+      background: rgba(255,255,255,0.55);
+      border: 1px solid rgba(33,48,42,0.06);
+      border-radius: 999px;
+      opacity: 0.6;
+      filter: blur(0.2px);
+    }
+    .bg-cloud.cl1{ width: 140px; height: 52px; left: 10%; top: 14%; }
+    .bg-cloud.cl2{ width: 120px; height: 44px; left: 72%; top: 18%; opacity: 0.5;}
+
+    .bg-chick{
+      position: absolute;
+      font-size: 34px;
+      opacity: 0.22;
+      filter: saturate(1.2);
+      animation: bgBob 2.4s ease-in-out infinite;
+    }
+    .bg-chick.c1{ left: 8%; top: 56%; animation-delay: 0s; }
+    .bg-chick.c2{ left: 28%; top: 50%; animation-delay: 0.6s; }
+    .bg-chick.c3{ left: 46%; top: 60%; animation-delay: 1.0s; }
+    .bg-chick.c4{ left: 66%; top: 52%; animation-delay: 1.4s; }
+    .bg-chick.c5{ left: 84%; top: 58%; animation-delay: 1.9s; }
+
+    @keyframes bgBob{
+      0%,100%{ transform: translateY(0px); }
+      50%{ transform: translateY(-8px); }
+    }
+
+    /* 鸡的具体外观（CSS 小角色） */
+    .chick-sprite{
+      width: 96px;
+      height: 96px;
+      position: relative;
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: 50% 70%;
+      transition: transform 220ms ease, filter 220ms ease;
+      flex: 0 0 auto;
+      filter: drop-shadow(0 10px 16px rgba(0,0,0,0.06));
+      pointer-events: none;
+    }
+    .chick-sprite.small{ transform: scale(0.88); }
+    .chick-sprite.mid{ transform: scale(0.98); }
+    .chick-sprite.big{ transform: scale(1.12); }
+
+    .chick-body{
+      position: absolute;
+      left: 50%;
+      top: 46px;
+      transform: translateX(-50%);
+      width: 64px;
+      height: 46px;
+      border-radius: 50% 50% 45% 45%;
+      background: #FFD85A;
+      border: 2px solid rgba(33,48,42,0.07);
+      box-shadow: inset -6px -8px 0 rgba(255,255,255,0.35);
+    }
+    .chick-head{
+      position: absolute;
+      left: 50%;
+      top: 16px;
+      transform: translateX(-50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #FFDE6E;
+      border: 2px solid rgba(33,48,42,0.07);
+      box-shadow: inset -4px -6px 0 rgba(255,255,255,0.38);
+    }
+    .chick-wing{
+      position: absolute;
+      left: 24px;
+      top: 56px;
+      width: 30px;
+      height: 20px;
+      border-radius: 20px;
+      background: rgba(255, 210, 60, 0.9);
+      border: 2px solid rgba(33,48,42,0.05);
+      transform: rotate(-18deg);
+    }
+
+    .chick-eye{
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #2b2b2b;
+      border-radius: 50%;
+      top: 30px;
+    }
+    .chick-eye::after{
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 2px;
+      width: 2px;
+      height: 2px;
+      background: rgba(255,255,255,0.85);
+      border-radius: 50%;
+    }
+    .chick-eye.eye-left{ left: 38px; }
+    .chick-eye.eye-right{ left: 52px; }
+
+    .chick-beak{
+      position: absolute;
+      left: 52px;
+      top: 36px;
+      width: 0;
+      height: 0;
+      border-top: 8px solid transparent;
+      border-bottom: 8px solid transparent;
+      border-left: 16px solid #FF9A2E;
+      transform: rotate(-6deg);
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.06));
+    }
+
+    .chick-comb{
+      position: absolute;
+      left: 50%;
+      top: 10px;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 16px;
+      background: #E64545;
+      border-radius: 0 0 10px 10px;
+      border: 2px solid rgba(33,48,42,0.08);
+      clip-path: polygon(0% 100%, 10% 45%, 22% 65%, 35% 35%, 48% 60%, 60% 30%, 72% 62%, 84% 45%, 100% 100%);
+      opacity: 0.0;
+      transition: opacity 220ms ease;
+    }
+    .chick-sprite.mid .chick-comb,
+    .chick-sprite.big .chick-comb{ opacity: 0.95; }
+
+    .chick-tail{
+      position: absolute;
+      left: 18px;
+      top: 60px;
+      width: 22px;
+      height: 12px;
+      border-radius: 12px 0 12px 0;
+      background: rgba(230,69,69,0.12);
+      border: 1px solid rgba(33,48,42,0.06);
+      transform: rotate(-20deg);
+      opacity: 0.0;
+    }
+    .chick-sprite.big .chick-tail{ opacity: 0.9; }
+
+    .chick-leg{
+      position: absolute;
+      width: 8px;
+      height: 14px;
+      bottom: 16px;
+      background: rgba(33,48,42,0.38);
+      border-radius: 8px;
+    }
+    .chick-leg.leg-left{ left: 42px; }
+    .chick-leg.leg-right{ left: 56px; }
+
+    .play-overlay{
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(255,255,255,0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+      z-index: 3;
+    }
+
+    .chicken-card[data-playing="1"] .play-overlay{
+      opacity: 1;
+    }
+
+    .play-text{
+      font-size: 16px;
+      font-weight: 1000;
+      color: #24473b;
+      text-shadow: 0 12px 30px rgba(0,0,0,0.08);
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.7);
+      border: 1px solid rgba(33,48,42,0.10);
+      max-width: 92%;
+      text-align: center;
+    }
+
+    .sand-bin{
+      position: absolute;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      width: 70%;
+      height: 30px;
+      background: rgba(250, 196, 74, 0.22);
+      border: 1px solid rgba(250, 196, 74, 0.35);
+      border-radius: 999px;
+      overflow: visible;
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+    .chicken-card[data-playmode="sand"] .sand-bin{ opacity: 1; }
+
+    .sand-speck{
+      position: absolute;
+      width: 8px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(180, 120, 45, 0.45);
+      left: 50%;
+      top: 18px;
+      animation: sandSpray 900ms ease-out forwards;
+    }
+
+    @keyframes sandSpray{
+      0%{ opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.9) rotate(0deg); }
+      10%{ opacity: 1; }
+      100%{ opacity: 0; transform: translateX(-50%) translateY(-38px) scale(1.1) rotate(18deg); }
+    }
+
+    .chicken-top{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .chicken-name{
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .chicken-name .n{
+      font-size: 16px;
+      font-weight: 1000;
+      letter-spacing: 0.1px;
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stage-pill{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(250, 196, 74, 0.12);
+      border: 1px solid rgba(250, 196, 74, 0.25);
+      font-weight: 950;
+      font-size: 12px;
+      color: #7b4f00;
+      white-space: nowrap;
+    }
+
+    .mood{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 10px 0 12px;
+    }
+
+    .hunger{
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .hunger b{
+      color: #21463a;
+      font-size: 18px;
+    }
+
+    .bar{
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(33,48,42,0.08);
+      overflow: hidden;
+      border: 1px solid rgba(33,48,42,0.08);
+      flex: 1;
+    }
+
+    .bar > i{
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(63, 191, 118, 0.95), rgba(250, 196, 74, 0.95));
+      border-radius: 999px;
+      transition: width 240ms ease;
+    }
+
+    .feed-row{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .feed-row button{
+      border: none;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: var(--green);
+      color: #fff;
+      font-weight: 950;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(46, 168, 101, 0.25);
+      white-space: nowrap;
+      transition: opacity 120ms ease;
+    }
+
+    .feed-row button:disabled{
+      cursor: not-allowed;
+      background: #9dd6b8;
+      box-shadow: none;
+      opacity: 0.85;
+    }
+
+    .need-feed{
+      color: var(--danger);
+      font-weight: 950;
+      font-size: 12px;
+      min-height: 16px;
+      text-align: right;
+    }
+
+    /* 浮动文字（喂食时） */
+    .float-plus{
+      position: fixed;
+      left: 50%;
+      top: 14px;
+      transform: translateX(-50%);
+      font-weight: 1000;
+      color: #ff3f6b;
+      text-shadow: 0 3px 12px rgba(255, 63, 107, 0.3);
+      pointer-events: none;
+      opacity: 0;
+      animation: floatPop 1500ms ease-out forwards;
+      font-size: 18px;
+      z-index: 998;
+    }
+
+    @keyframes floatPop{
+      0%{ opacity: 0; transform: translateX(-50%) translateY(12px) scale(0.98); }
+      18%{ opacity: 1; }
+      100%{ opacity: 0; transform: translateX(-50%) translateY(-34px) scale(1.02); }
+    }
+
+    /* 顶部非模态提示 */
+    .toast-wrap{
+      position: fixed;
+      top: 14px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    .toast{
+      pointer-events: none;
+      max-width: calc(100vw - 24px);
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(33,48,42,0.12);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.10);
+      color: #26342d;
+      font-weight: 1000;
+      font-size: 14px;
+      transform: translateY(-8px);
+      opacity: 0;
+      animation: toastIn 220ms ease-out forwards, toastOut 3000ms linear forwards;
+      animation-delay: 0ms, 2200ms;
+      position: relative;
+      backdrop-filter: blur(8px);
+    }
+
+    .toast.green{
+      border-color: rgba(63, 191, 118, 0.25);
+      background: rgba(240, 255, 246, 0.95);
+      color: #1f7d4a;
+    }
+
+    .toast.red{
+      border-color: rgba(230, 69, 69, 0.25);
+      background: rgba(255, 242, 242, 0.95);
+      color: #a81414;
+    }
+
+    @keyframes toastIn{
+      to{ transform: translateY(0px); opacity: 1; }
+    }
+
+    @keyframes toastOut{
+      to{ opacity: 0; transform: translateY(-6px); }
+    }
+
+    @media (min-width: 920px){
+      .main{
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="toastHost" class="toast-wrap" aria-live="polite" aria-atomic="true"></div>
+    <div id="villageBg" aria-hidden="true">
+      <div class="bg-farm"></div>
+      <div class="bg-road"></div>
+      <div class="bg-fence"></div>
+
+      <!-- 背景会跑/会啄/会飞的小鸡（纯装饰动画） -->
+      <!-- 简化版“真小鸡”SVG（背景装饰） -->
+      <div class="vbg-chicken peck" style="left: 18%; top: 66%;">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs><linearGradient id="vbgBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFE57A"/><stop offset="100%" stop-color="#FFC83D"/></linearGradient></defs>
+          <ellipse cx="40" cy="36" rx="18" ry="14" fill="url(#vbgBody)" opacity="0.95"/>
+          <circle cx="46" cy="24" r="11" fill="#FFDE6E" opacity="0.96"/>
+          <path d="M44 16 C42 12, 48 10, 51 16 C53 20, 46 22, 44 16 Z" fill="#E64545" opacity="0.9"/>
+          <polygon points="53,27 63,33 52,39" fill="#FF9A2E"/>
+          <circle cx="49" cy="25" r="3" fill="#2b2b2b"/><circle cx="50.2" cy="24.2" r="1.2" fill="rgba(255,255,255,0.85)"/>
+          <path d="M30 45 C29 52, 34 55, 35 60" stroke="rgba(33,48,42,0.35)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M42 45 C41 52, 46 55, 47 60" stroke="rgba(33,48,42,0.35)" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="vbg-chicken run" style="left: 32%; top: 68%;">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs><linearGradient id="vbgBody2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFE57A"/><stop offset="100%" stop-color="#FFC83D"/></linearGradient></defs>
+          <ellipse cx="40" cy="36" rx="18" ry="14" fill="url(#vbgBody2)" opacity="0.95"/>
+          <circle cx="46" cy="24" r="11" fill="#FFDE6E" opacity="0.96"/>
+          <path d="M44 16 C42 12, 48 10, 51 16 C53 20, 46 22, 44 16 Z" fill="#E64545" opacity="0.95"/>
+          <polygon points="53,27 63,33 52,39" fill="#FF9A2E"/>
+          <circle cx="49" cy="25" r="3" fill="#2b2b2b"/><circle cx="50.2" cy="24.2" r="1.2" fill="rgba(255,255,255,0.85)"/>
+          <path d="M30 45 C29 52, 34 55, 35 60" stroke="rgba(33,48,42,0.35)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M42 45 C41 52, 46 55, 47 60" stroke="rgba(33,48,42,0.35)" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="vbg-chicken peck" style="left: 46%; top: 69%;">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs><linearGradient id="vbgBody3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFE57A"/><stop offset="100%" stop-color="#FFC83D"/></linearGradient></defs>
+          <ellipse cx="40" cy="36" rx="18" ry="14" fill="url(#vbgBody3)" opacity="0.95"/>
+          <circle cx="46" cy="24" r="11" fill="#FFDE6E" opacity="0.96"/>
+          <path d="M44 16 C42 12, 48 10, 51 16 C53 20, 46 22, 44 16 Z" fill="#E64545" opacity="0.88"/>
+          <polygon points="53,27 63,33 52,39" fill="#FF9A2E"/>
+          <circle cx="49" cy="25" r="3" fill="#2b2b2b"/><circle cx="50.2" cy="24.2" r="1.2" fill="rgba(255,255,255,0.85)"/>
+          <path d="M30 45 C29 52, 34 55, 35 60" stroke="rgba(33,48,42,0.35)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M42 45 C41 52, 46 55, 47 60" stroke="rgba(33,48,42,0.35)" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="vbg-chicken run" style="left: 60%; top: 66%;">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs><linearGradient id="vbgBody4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFE57A"/><stop offset="100%" stop-color="#FFC83D"/></linearGradient></defs>
+          <ellipse cx="40" cy="36" rx="18" ry="14" fill="url(#vbgBody4)" opacity="0.95"/>
+          <circle cx="46" cy="24" r="11" fill="#FFDE6E" opacity="0.96"/>
+          <path d="M44 16 C42 12, 48 10, 51 16 C53 20, 46 22, 44 16 Z" fill="#E64545" opacity="0.95"/>
+          <polygon points="53,27 63,33 52,39" fill="#FF9A2E"/>
+          <circle cx="49" cy="25" r="3" fill="#2b2b2b"/><circle cx="50.2" cy="24.2" r="1.2" fill="rgba(255,255,255,0.85)"/>
+          <path d="M30 45 C29 52, 34 55, 35 60" stroke="rgba(33,48,42,0.35)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M42 45 C41 52, 46 55, 47 60" stroke="rgba(33,48,42,0.35)" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="vbg-chicken peck" style="left: 76%; top: 69%;">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs><linearGradient id="vbgBody5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFE57A"/><stop offset="100%" stop-color="#FFC83D"/></linearGradient></defs>
+          <ellipse cx="40" cy="36" rx="18" ry="14" fill="url(#vbgBody5)" opacity="0.95"/>
+          <circle cx="46" cy="24" r="11" fill="#FFDE6E" opacity="0.96"/>
+          <path d="M44 16 C42 12, 48 10, 51 16 C53 20, 46 22, 44 16 Z" fill="#E64545" opacity="0.86"/>
+          <polygon points="53,27 63,33 52,39" fill="#FF9A2E"/>
+          <circle cx="49" cy="25" r="3" fill="#2b2b2b"/><circle cx="50.2" cy="24.2" r="1.2" fill="rgba(255,255,255,0.85)"/>
+          <path d="M30 45 C29 52, 34 55, 35 60" stroke="rgba(33,48,42,0.35)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M42 45 C41 52, 46 55, 47 60" stroke="rgba(33,48,42,0.35)" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="vbg-chicken fly" style="left: 25%; top: 55%;">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs><linearGradient id="vbgBody6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFE57A"/><stop offset="100%" stop-color="#FFC83D"/></linearGradient></defs>
+          <ellipse cx="40" cy="36" rx="18" ry="14" fill="url(#vbgBody6)" opacity="0.95"/>
+          <circle cx="46" cy="24" r="11" fill="#FFDE6E" opacity="0.96"/>
+          <path d="M44 16 C42 12, 48 10, 51 16 C53 20, 46 22, 44 16 Z" fill="#E64545" opacity="0.95"/>
+          <polygon points="53,27 63,33 52,39" fill="#FF9A2E"/>
+          <circle cx="49" cy="25" r="3" fill="#2b2b2b"/><circle cx="50.2" cy="24.2" r="1.2" fill="rgba(255,255,255,0.85)"/>
+          <path d="M30 45 C29 52, 34 55, 35 60" stroke="rgba(33,48,42,0.35)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M42 45 C41 52, 46 55, 47 60" stroke="rgba(33,48,42,0.35)" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="vbg-chicken fly" style="left: 65%; top: 58%;">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs><linearGradient id="vbgBody7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFE57A"/><stop offset="100%" stop-color="#FFC83D"/></linearGradient></defs>
+          <ellipse cx="40" cy="36" rx="18" ry="14" fill="url(#vbgBody7)" opacity="0.95"/>
+          <circle cx="46" cy="24" r="11" fill="#FFDE6E" opacity="0.96"/>
+          <path d="M44 16 C42 12, 48 10, 51 16 C53 20, 46 22, 44 16 Z" fill="#E64545" opacity="0.9"/>
+          <polygon points="53,27 63,33 52,39" fill="#FF9A2E"/>
+          <circle cx="49" cy="25" r="3" fill="#2b2b2b"/><circle cx="50.2" cy="24.2" r="1.2" fill="rgba(255,255,255,0.85)"/>
+          <path d="M30 45 C29 52, 34 55, 35 60" stroke="rgba(33,48,42,0.35)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M42 45 C41 52, 46 55, 47 60" stroke="rgba(33,48,42,0.35)" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="vbg-chicken run" style="left: 85%; top: 67%;">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs><linearGradient id="vbgBody8" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFE57A"/><stop offset="100%" stop-color="#FFC83D"/></linearGradient></defs>
+          <ellipse cx="40" cy="36" rx="18" ry="14" fill="url(#vbgBody8)" opacity="0.95"/>
+          <circle cx="46" cy="24" r="11" fill="#FFDE6E" opacity="0.96"/>
+          <path d="M44 16 C42 12, 48 10, 51 16 C53 20, 46 22, 44 16 Z" fill="#E64545" opacity="0.95"/>
+          <polygon points="53,27 63,33 52,39" fill="#FF9A2E"/>
+          <circle cx="49" cy="25" r="3" fill="#2b2b2b"/><circle cx="50.2" cy="24.2" r="1.2" fill="rgba(255,255,255,0.85)"/>
+          <path d="M30 45 C29 52, 34 55, 35 60" stroke="rgba(33,48,42,0.35)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M42 45 C41 52, 46 55, 47 60" stroke="rgba(33,48,42,0.35)" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="vbg-chicken peck" style="left: 8%; top: 70%;">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs><linearGradient id="vbgBody9" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFE57A"/><stop offset="100%" stop-color="#FFC83D"/></linearGradient></defs>
+          <ellipse cx="40" cy="36" rx="18" ry="14" fill="url(#vbgBody9)" opacity="0.95"/>
+          <circle cx="46" cy="24" r="11" fill="#FFDE6E" opacity="0.96"/>
+          <path d="M44 16 C42 12, 48 10, 51 16 C53 20, 46 22, 44 16 Z" fill="#E64545" opacity="0.86"/>
+          <polygon points="53,27 63,33 52,39" fill="#FF9A2E"/>
+          <circle cx="49" cy="25" r="3" fill="#2b2b2b"/><circle cx="50.2" cy="24.2" r="1.2" fill="rgba(255,255,255,0.85)"/>
+          <path d="M30 45 C29 52, 34 55, 35 60" stroke="rgba(33,48,42,0.35)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M42 45 C41 52, 46 55, 47 60" stroke="rgba(33,48,42,0.35)" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <header>
+      <div class="topline">
+        <div class="feed">当前饲料：<b id="feedCount">20</b></div>
+        <div class="subtle" id="doneSummary">今日已完成 0/4 个任务</div>
+      </div>
+      <button class="resetAll" id="resetAllBtn" type="button">重置所有数据</button>
+    </header>
+
+    <div class="main">
+      <section class="panel">
+        <div class="panel-title">
+          <h2>任务系统</h2>
+          <div class="subtle">每日自动重置</div>
+        </div>
+        <div class="task-config" id="taskConfig">
+          <div class="config-row">
+            <div class="cfg-block">
+              <div class="cfg-label">专注学习时长（分钟）</div>
+              <input id="focusMinsInput" type="number" min="1" max="180" step="1" class="cfg-input" />
+            </div>
+            <label class="cfg-check">
+              <input id="focusEnabledInput" type="checkbox" />
+              <span>启用专注任务</span>
+            </label>
+          </div>
+
+          <div class="config-row">
+            <div class="cfg-block">
+              <div class="cfg-label">任务 1 名称（练习题）</div>
+              <input id="practiceTitleInput" type="text" class="cfg-input" />
+            </div>
+            <label class="cfg-check">
+              <input id="practiceEnabledInput" type="checkbox" />
+              <span>启用</span>
+            </label>
+          </div>
+
+          <div class="config-row">
+            <div class="cfg-block">
+              <div class="cfg-label">任务 2 名称（复习昨日）</div>
+              <input id="reviewTitleInput" type="text" class="cfg-input" />
+            </div>
+            <label class="cfg-check">
+              <input id="reviewEnabledInput" type="checkbox" />
+              <span>启用</span>
+            </label>
+          </div>
+
+          <div class="config-row">
+            <div class="cfg-block">
+              <div class="cfg-label">任务 3 名称（额外挑战）</div>
+              <input id="challengeTitleInput" type="text" class="cfg-input" />
+            </div>
+            <label class="cfg-check">
+              <input id="challengeEnabledInput" type="checkbox" />
+              <span>启用</span>
+            </label>
+          </div>
+
+          <div class="config-actions">
+            <button id="saveTaskConfigBtn" type="button" class="config-save">保存任务设置</button>
+            <div class="config-hint">修改后立即生效；每天首次打开会自动重置“完成状态”。</div>
+          </div>
+        </div>
+
+        <div class="tasks" id="tasksList"></div>
+        <div id="encourage" class="encourage" style="display:none;"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <h2>鸡群养成</h2>
+          <div class="subtle">喂食提升成长</div>
+        </div>
+        <div class="chicken-grid" id="chickenGrid"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      // ---------------------------
+      // 任务与存储（localStorage）
+      // ---------------------------
+      const STORAGE = {
+        feed: "chicken.feed",
+        hens: "chicken.hens",
+        doneTasks: "chicken.doneTasks",
+        lastDate: "chicken.lastDate",
+        taskConfig: "chicken.taskConfig",
+        focusTimer: "chicken.focusTimer"
+      };
+
+      const DEFAULT_TASK_CONFIG = {
+        focus: { enabled: true, durationMins: 25 },
+        practice: { enabled: true, title: "📝 完成练习题" },
+        review: { enabled: true, title: "🎯 复习昨日内容" },
+        challenge: { enabled: true, title: "🏆 额外挑战" }
+      };
+
+      const INITIAL = {
+        feed: 20,
+        hens: [
+          { name: "小黄", hunger: 0 },
+          { name: "花花", hunger: 0 },
+          { name: "咕咕", hunger: 0 }
+        ]
+      };
+
+      function todayKey(){
+        // 使用本地时区的自然日
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function safeJsonParse(v, fallback){
+        try{
+          const parsed = JSON.parse(v);
+          return parsed ?? fallback;
+        }catch{
+          return fallback;
+        }
+      }
+
+      function loadNumber(key, fallback){
+        const raw = localStorage.getItem(key);
+        if(raw === null) return fallback;
+        const n = Number(raw);
+        return Number.isFinite(n) ? n : fallback;
+      }
+
+      function loadArray(key, fallback){
+        const raw = localStorage.getItem(key);
+        if(raw === null) return fallback;
+        const parsed = safeJsonParse(raw, fallback);
+        return Array.isArray(parsed) ? parsed : fallback;
+      }
+
+      function loadObject(key, fallback){
+        const raw = localStorage.getItem(key);
+        if(raw === null) return fallback;
+        const parsed = safeJsonParse(raw, fallback);
+        if(parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+        return fallback;
+      }
+
+      function clampInt(n, min, max, fallback){
+        const v = Number(n);
+        if(!Number.isFinite(v)) return fallback;
+        const i = Math.round(v);
+        return Math.max(min, Math.min(max, i));
+      }
+
+      function getEnabledTasks(){
+        const cfg = state.taskConfig;
+        const tasks = [];
+        if(cfg.focus.enabled){
+          let mins = clampInt(cfg.focus.durationMins, 1, 180, 25);
+          // 倒计时进行中：显示“当次开始时”的时长，避免用户改输入导致文案跳变
+          if(state.focusTimer && state.focusTimer.date === state.lastDate && state.focusTimer.durationMins){
+            mins = clampInt(state.focusTimer.durationMins, 1, 180, 25);
+          }
+          tasks.push({ id: "focus", reward: 10, label: `📖 专注学习 ${mins} 分钟` });
+        }
+        if(cfg.practice.enabled){
+          tasks.push({ id: "practice", reward: 10, label: String(cfg.practice.title || "📝 完成练习题") });
+        }
+        if(cfg.review.enabled){
+          tasks.push({ id: "review", reward: 10, label: String(cfg.review.title || "🎯 复习昨日内容") });
+        }
+        if(cfg.challenge.enabled){
+          tasks.push({ id: "challenge", reward: 10, label: String(cfg.challenge.title || "🏆 额外挑战") });
+        }
+        return tasks;
+      }
+
+      function stageOf(hunger){
+        // hunger >=80 大鸡🐓；50-79 中鸡🐔；<50 小鸡🐤
+        if(hunger >= 80) return { stage: "大鸡🐓", key: "big" };
+        if(hunger >= 50) return { stage: "中鸡🐔", key: "mid" };
+        return { stage: "小鸡🐤", key: "small" };
+      }
+
+      function getChickenSVG(stageKey){
+        const combOpacity = stageKey === "small" ? 0.85 : 1;
+        const tailOpacity = stageKey === "small" ? 0.45 : stageKey === "mid" ? 0.75 : 1;
+        const bodyScale = stageKey === "big" ? 1 : stageKey === "mid" ? 0.98 : 0.92;
+        const bodyY = stageKey === "small" ? 52 : 50;
+        const tailY = stageKey === "big" ? 60 : stageKey === "mid" ? 59 : 57;
+
+        return `
+<svg viewBox="0 0 100 100" width="96" height="96" role="img" aria-label="小鸡">
+  <defs>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE57A"/>
+      <stop offset="100%" stop-color="#FFC83D"/>
+    </linearGradient>
+    <linearGradient id="wingGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFD86A"/>
+      <stop offset="100%" stop-color="#FFBE2F"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 尾巴 -->
+  <ellipse cx="32" cy="${tailY}" rx="${stageKey === "small" ? 12 : stageKey === "mid" ? 14 : 16}" ry="8" fill="rgba(230,69,69,0.22)" opacity="${tailOpacity}"/>
+  <path d="M25 ${tailY - 2} C18 ${tailY + 6}, 14 ${tailY + 12}, 14 ${tailY + 20} C22 ${tailY + 10}, 28 ${tailY + 8}, 32 ${tailY + 6} Z"
+        fill="rgba(230,69,69,0.28)" opacity="${tailOpacity}"/>
+
+  <!-- 翅膀 -->
+  <path d="M52 62 C42 58, 34 48, 40 40 C48 30, 63 36, 66 50 C69 60, 60 68, 52 62 Z"
+        fill="url(#wingGrad)" stroke="rgba(33,48,42,0.06)" stroke-width="2" opacity="${stageKey === "small" ? 0.8 : 1}"/>
+
+  <!-- 身体 -->
+  <g transform="translate(0,0) scale(${bodyScale}) translate(0,0)">
+    <ellipse cx="58" cy="${bodyY}" rx="24" ry="20" fill="url(#bodyGrad)" stroke="rgba(33,48,42,0.06)" stroke-width="2"/>
+    <ellipse cx="62" cy="${bodyY - 3}" rx="18" ry="14" fill="rgba(255,255,255,0.25)"/>
+  </g>
+
+  <!-- 头 -->
+  <ellipse cx="74" cy="40" rx="17" ry="15" fill="#FFDE6E" stroke="rgba(33,48,42,0.07)" stroke-width="2"/>
+  <ellipse cx="79" cy="38" rx="9" ry="7" fill="rgba(255,255,255,0.32)"/>
+
+  <!-- 鸡冠 -->
+  <path d="M70 31
+           C66 25, 66 18, 72 17
+           C78 16, 78 25, 76 31
+           C79 30, 84 26, 86 30
+           C88 36, 82 40, 76 39
+           C72 38, 70 35, 70 31 Z"
+        fill="#E64545" opacity="${combOpacity}"/>
+
+  <!-- 眼睛 -->
+  <circle cx="78" cy="40" r="3.8" fill="#2b2b2b"/>
+  <circle cx="79.2" cy="38.8" r="1.2" fill="rgba(255,255,255,0.9)"/>
+
+  <!-- 嘴 -->
+  <path d="M86 42 L100 48 L86 55 Z" fill="#FF9A2E" stroke="rgba(33,48,42,0.05)" stroke-width="2" />
+
+  <!-- 脚 -->
+  <g opacity="0.95">
+    <path d="M62 70 C61 78, 61 84, 64 88" fill="none" stroke="rgba(33,48,42,0.35)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M74 70 C73 78, 73 84, 76 88" fill="none" stroke="rgba(33,48,42,0.35)" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="64" cy="88" r="3" fill="rgba(33,48,42,0.32)"/>
+    <circle cx="76" cy="88" r="3" fill="rgba(33,48,42,0.32)"/>
+  </g>
+</svg>`;
+      }
+
+      function renderToast(text, variant){
+        // variant: "green" | "red" | undefined
+        const host = document.getElementById("toastHost");
+        host.innerHTML = "";
+        const el = document.createElement("div");
+        el.className = "toast" + (variant ? " " + variant : "");
+        el.textContent = text;
+        host.appendChild(el);
+        // 动画包含 3 秒淡出
+        setTimeout(() => {
+          if(el && el.parentNode === host) host.removeChild(el);
+        }, 3200);
+      }
+
+      function createFloatPlus(chickenCard){
+        const rect = chickenCard.getBoundingClientRect();
+        const float = document.createElement("div");
+        float.className = "float-plus";
+        float.textContent = "+10 ❤️";
+        float.style.left = (rect.left + rect.width / 2) + "px";
+        float.style.top = (rect.top + 18) + "px";
+        document.body.appendChild(float);
+        setTimeout(() => {
+          if(float && float.parentNode) float.parentNode.removeChild(float);
+        }, 1600);
+      }
+
+      function formatMMSS(totalSec){
+        const sec = Math.max(0, Math.floor(totalSec));
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${m}:${String(s).padStart(2, "0")}`;
+      }
+
+      function getValidFocusTimer(){
+        const t = state.focusTimer;
+        if(!t) return null;
+        if(t.date !== state.lastDate) return null;
+        const endAt = Number(t.endAt);
+        if(!Number.isFinite(endAt)) return null;
+        return t;
+      }
+
+      function updateFocusTimerUI(){
+        const btn = document.getElementById("focusTaskBtn");
+        if(!btn) return;
+
+        if(state.doneTaskIds.includes("focus")){
+          btn.textContent = "已完成";
+          btn.disabled = true;
+          return;
+        }
+
+        const timer = getValidFocusTimer();
+        if(!timer){
+          btn.textContent = "开始计时";
+          btn.disabled = false;
+          return;
+        }
+
+        const now = Date.now();
+        if(now < timer.endAt){
+          const remainSec = Math.ceil((timer.endAt - now) / 1000);
+          btn.textContent = `计时中 ${formatMMSS(remainSec)}`;
+          btn.disabled = true;
+        }else{
+          btn.textContent = "完成";
+          btn.disabled = false;
+        }
+      }
+
+      function startFocusTimer(){
+        if(!state.taskConfig.focus.enabled) return;
+        const durationMins = clampInt(state.taskConfig.focus.durationMins, 1, 180, 25);
+        const now = Date.now();
+        state.focusTimer = {
+          date: state.lastDate,
+          durationMins,
+          startedAt: now,
+          endAt: now + durationMins * 60 * 1000
+        };
+        persist();
+        renderToast(`⏳ 专注开始！${durationMins} 分钟倒计时开始~`, "green");
+        updateFocusTimerUI();
+      }
+
+      function renderAll(){
+        const feed = state.feed;
+        document.getElementById("feedCount").textContent = String(feed);
+
+        const tasks = getEnabledTasks();
+        const doneSet = new Set(state.doneTaskIds);
+        const doneCount = tasks.reduce((acc, t) => acc + (doneSet.has(t.id) ? 1 : 0), 0);
+        const allTaskIds = ["focus", "practice", "review", "challenge"];
+        const doneCountAll = allTaskIds.reduce((acc, id) => acc + (doneSet.has(id) ? 1 : 0), 0);
+        const doneSummary = document.getElementById("doneSummary");
+        doneSummary.textContent = `今日已完成 ${doneCountAll}/4 个任务`;
+
+        const encourage = document.getElementById("encourage");
+        if(tasks.length > 0 && doneCount === tasks.length){
+          encourage.style.display = "block";
+          encourage.textContent = "🎉 全勤小冠军！明天继续加油～";
+        }else{
+          encourage.style.display = "none";
+          encourage.textContent = "";
+        }
+
+        // tasks
+        const tasksList = document.getElementById("tasksList");
+        tasksList.innerHTML = "";
+        for(const t of tasks){
+          const done = doneSet.has(t.id);
+          const row = document.createElement("div");
+          row.className = "task-row";
+
+          const left = document.createElement("div");
+          left.className = "label";
+
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = `+${t.reward} 饲料`;
+
+          const text = document.createElement("span");
+          text.textContent = t.label;
+
+          left.appendChild(tag);
+          left.appendChild(text);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+
+          if(t.id === "focus"){
+            btn.id = "focusTaskBtn";
+            const timer = getValidFocusTimer();
+            const now = Date.now();
+
+            if(done){
+              btn.textContent = "已完成";
+              btn.disabled = true;
+            }else if(!timer){
+              btn.textContent = "开始计时";
+              btn.disabled = false;
+            }else if(now < timer.endAt){
+              const remainSec = Math.ceil((timer.endAt - now) / 1000);
+              btn.textContent = `计时中 ${formatMMSS(remainSec)}`;
+              btn.disabled = true;
+            }else{
+              btn.textContent = "完成";
+              btn.disabled = false;
+            }
+
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              if(state.doneTaskIds.includes("focus")) return;
+
+              const timer2 = getValidFocusTimer();
+              const now2 = Date.now();
+
+              // 未开始：点击后开始倒计时
+              if(!timer2){
+                startFocusTimer();
+                return;
+              }
+
+              // 倒计时未结束（理论上按钮应已禁用，这里再做一次保护）
+              if(now2 < timer2.endAt) return;
+
+              // 倒计时结束：允许完成任务领取饲料
+              state.doneTaskIds.push("focus");
+              state.feed += t.reward;
+              state.focusTimer = null;
+              persist();
+              renderAll();
+            });
+          }else{
+            btn.textContent = done ? "已完成" : "完成";
+            btn.disabled = done;
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              if(state.doneTaskIds.includes(t.id)) return;
+              // 完成任务：+10 饲料 & 标记完成
+              state.doneTaskIds.push(t.id);
+              state.feed += t.reward;
+              persist();
+              renderAll();
+            });
+          }
+
+          row.appendChild(left);
+          row.appendChild(btn);
+          tasksList.appendChild(row);
+        }
+
+        // hens
+        const grid = document.getElementById("chickenGrid");
+        grid.innerHTML = "";
+        for(const hen of state.hens){
+          const card = document.createElement("div");
+          card.className = "chicken-card";
+
+          card.dataset.playing = "0";
+          card.dataset.playmode = "none";
+
+          const top = document.createElement("div");
+          top.className = "chicken-top";
+
+          const nameWrap = document.createElement("div");
+          nameWrap.className = "chicken-name";
+
+          const n = document.createElement("div");
+          n.className = "n";
+          n.textContent = hen.name;
+
+          const stage = stageOf(hen.hunger);
+          const pill = document.createElement("div");
+          pill.className = "stage-pill";
+          pill.textContent = `成长：${stage.stage}`;
+
+          nameWrap.appendChild(n);
+          nameWrap.appendChild(pill);
+
+          const sprite = document.createElement("div");
+          sprite.className = `chick-sprite ${stage.key}`;
+          // 用内嵌 SVG 小鸡图标，随着饥饿成长阶段变大/变“成熟”
+          sprite.innerHTML = getChickenSVG(stage.key);
+
+          top.appendChild(nameWrap);
+          top.appendChild(sprite);
+
+          const mood = document.createElement("div");
+          mood.className = "mood";
+
+          const hunger = document.createElement("div");
+          hunger.className = "hunger";
+          hunger.innerHTML = `饥饿值：<b>${hen.hunger}</b>`;
+
+          const bar = document.createElement("div");
+          bar.className = "bar";
+          const i = document.createElement("i");
+          i.style.width = `${Math.max(0, Math.min(100, hen.hunger))}%`;
+          bar.appendChild(i);
+
+          mood.appendChild(hunger);
+          mood.appendChild(bar);
+
+          const feedRow = document.createElement("div");
+          feedRow.className = "feed-row";
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = "喂食（-5）";
+          const canFeed = state.feed >= 5;
+          btn.disabled = !canFeed;
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if(state.feed < 5) return;
+            const before = stageOf(hen.hunger);
+            state.feed -= 5;
+            hen.hunger = Math.min(100, hen.hunger + 10);
+            const after = stageOf(hen.hunger);
+            // 先在当前 DOM 上创建浮动文字，再重绘页面
+            createFloatPlus(card);
+            persist();
+            renderAll();
+
+            // 只在“中鸡”->“大鸡”时弹庆祝
+            if(before.key === "mid" && after.key === "big"){
+              renderToast(`🎉 恭喜！${hen.name}长大成大鸡啦！`, "green");
+            }
+          });
+
+          const need = document.createElement("div");
+          need.className = "need-feed";
+          need.textContent = state.feed >= 5 ? "" : "饲料不足";
+
+          feedRow.appendChild(btn);
+          feedRow.appendChild(need);
+
+          const playOverlay = document.createElement("div");
+          playOverlay.className = "play-overlay";
+
+          const playText = document.createElement("div");
+          playText.className = "play-text";
+          playText.textContent = "";
+
+          const sandBin = document.createElement("div");
+          sandBin.className = "sand-bin";
+
+          playOverlay.appendChild(playText);
+          playOverlay.appendChild(sandBin);
+
+          card.appendChild(top);
+          card.appendChild(mood);
+          card.appendChild(feedRow);
+          card.appendChild(playOverlay);
+
+          grid.appendChild(card);
+
+          let playTimer = null;
+          card.addEventListener("click", () => {
+            if(card.dataset.playing === "1") return;
+
+            const pool = [
+              { mode: "sand", text: `${hen.name}在玩沙子！` },
+              { mode: "other", text: `${hen.name}在啄米呢！` },
+              { mode: "other", text: `${hen.name}在打滚放松~` }
+            ];
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+
+            card.dataset.playmode = pick.mode;
+            card.dataset.playing = "1";
+            playText.textContent = pick.text;
+
+            if(pick.mode === "sand"){
+              sandBin.innerHTML = "";
+              const count = 14;
+              for(let pi = 0; pi < count; pi++){
+                const speck = document.createElement("span");
+                speck.className = "sand-speck";
+                const left = 35 + Math.random() * 30; // %
+                const topPx = 8 + Math.random() * 16; // px
+                speck.style.left = left + "%";
+                speck.style.top = topPx + "px";
+                speck.style.animationDelay = (Math.random() * 120) + "ms";
+                sandBin.appendChild(speck);
+              }
+            }else{
+              sandBin.innerHTML = "";
+            }
+
+            if(playTimer) clearTimeout(playTimer);
+            playTimer = setTimeout(() => {
+              if(!card || !card.isConnected) return;
+              card.dataset.playing = "0";
+              card.dataset.playmode = "none";
+              playText.textContent = "";
+              sandBin.innerHTML = "";
+            }, 2200);
+          });
+        }
+      }
+
+      function persist(){
+        localStorage.setItem(STORAGE.feed, String(state.feed));
+        localStorage.setItem(STORAGE.hens, JSON.stringify(state.hens));
+        localStorage.setItem(STORAGE.doneTasks, JSON.stringify(state.doneTaskIds));
+        localStorage.setItem(STORAGE.lastDate, state.lastDate);
+        localStorage.setItem(STORAGE.taskConfig, JSON.stringify(state.taskConfig));
+        if(state.focusTimer){
+          localStorage.setItem(STORAGE.focusTimer, JSON.stringify(state.focusTimer));
+        }else{
+          localStorage.removeItem(STORAGE.focusTimer);
+        }
+      }
+
+      // ---------------------------
+      // 初始化状态 + 按自然日重置任务
+      // ---------------------------
+      const state = {
+        feed: INITIAL.feed,
+        hens: JSON.parse(JSON.stringify(INITIAL.hens)),
+        doneTaskIds: [],
+        lastDate: todayKey(),
+        taskConfig: JSON.parse(JSON.stringify(DEFAULT_TASK_CONFIG)),
+        focusTimer: null
+      };
+
+      // feed & hens 永不因日期变化而清空（需求：只清任务ID）
+      const savedFeed = loadNumber(STORAGE.feed, INITIAL.feed);
+      const savedHens = loadArray(STORAGE.hens, INITIAL.hens);
+      const savedDone = loadArray(STORAGE.doneTasks, []);
+      const savedLastDate = localStorage.getItem(STORAGE.lastDate);
+      const savedTaskConfig = loadObject(STORAGE.taskConfig, DEFAULT_TASK_CONFIG);
+      const savedFocusTimer = loadObject(STORAGE.focusTimer, null);
+
+      state.feed = savedFeed;
+      state.hens = (savedHens && savedHens.length ? savedHens : INITIAL.hens).map(h => ({
+        name: String(h.name ?? ""),
+        hunger: Math.max(0, Math.min(100, Number(h.hunger ?? 0)))
+      }));
+
+      // 确保 hens 数量与默认一致（用户可能手滑把数据改坏）
+      if(state.hens.length !== 3){
+        state.hens = JSON.parse(JSON.stringify(INITIAL.hens));
+      }
+
+      state.doneTaskIds = Array.isArray(savedDone) ? savedDone : [];
+      state.lastDate = todayKey();
+
+      // 任务设置归一化（防止用户数据损坏导致渲染异常）
+      state.taskConfig = {
+        focus: {
+          enabled: !!(savedTaskConfig && savedTaskConfig.focus && savedTaskConfig.focus.enabled),
+          durationMins: clampInt(savedTaskConfig && savedTaskConfig.focus ? savedTaskConfig.focus.durationMins : 25, 1, 180, 25)
+        },
+        practice: {
+          enabled: !!(savedTaskConfig && savedTaskConfig.practice && savedTaskConfig.practice.enabled),
+          title: String(savedTaskConfig && savedTaskConfig.practice ? savedTaskConfig.practice.title : "📝 完成练习题")
+        },
+        review: {
+          enabled: !!(savedTaskConfig && savedTaskConfig.review && savedTaskConfig.review.enabled),
+          title: String(savedTaskConfig && savedTaskConfig.review ? savedTaskConfig.review.title : "🎯 复习昨日内容")
+        },
+        challenge: {
+          enabled: !!(savedTaskConfig && savedTaskConfig.challenge && savedTaskConfig.challenge.enabled),
+          title: String(savedTaskConfig && savedTaskConfig.challenge ? savedTaskConfig.challenge.title : "🏆 额外挑战")
+        }
+      };
+
+      // 日期变化：只清空已完成的任务ID列表
+      if(savedLastDate && savedLastDate !== state.lastDate){
+        state.doneTaskIds = [];
+      }else{
+        // 当天不变：保留已完成
+        state.doneTaskIds = Array.isArray(savedDone) ? savedDone : [];
+      }
+
+      // 专注倒计时：只对“当天”有效；切天或任务已完成就作废
+      (function(){
+        if(!savedFocusTimer) {
+          state.focusTimer = null;
+          return;
+        }
+        if(savedFocusTimer.date !== state.lastDate) {
+          state.focusTimer = null;
+          return;
+        }
+        if(state.doneTaskIds.includes("focus")) {
+          state.focusTimer = null;
+          return;
+        }
+        if(!state.taskConfig.focus.enabled){
+          state.focusTimer = null;
+          return;
+        }
+        const endAt = Number(savedFocusTimer.endAt);
+        if(!Number.isFinite(endAt)) {
+          state.focusTimer = null;
+          return;
+        }
+        const durationMins = clampInt(
+          savedFocusTimer.durationMins ?? state.taskConfig.focus.durationMins,
+          1, 180, 25
+        );
+        const startedAt = Number(savedFocusTimer.startedAt);
+        state.focusTimer = {
+          date: state.lastDate,
+          durationMins,
+          startedAt: Number.isFinite(startedAt) ? startedAt : (endAt - durationMins * 60 * 1000),
+          endAt
+        };
+      })();
+
+      // 持久化一次，确保 lastDate 与 doneTaskIds 按逻辑落盘
+      persist();
+
+      // ---------------------------
+      // 任务设置（界面可编辑）
+      // ---------------------------
+      function setTaskConfigUI(){
+        const cfg = state.taskConfig;
+        const focusMinsInput = document.getElementById("focusMinsInput");
+        const practiceTitleInput = document.getElementById("practiceTitleInput");
+        const reviewTitleInput = document.getElementById("reviewTitleInput");
+        const challengeTitleInput = document.getElementById("challengeTitleInput");
+
+        document.getElementById("focusEnabledInput").checked = !!(cfg && cfg.focus && cfg.focus.enabled);
+        document.getElementById("practiceEnabledInput").checked = !!(cfg && cfg.practice && cfg.practice.enabled);
+        document.getElementById("reviewEnabledInput").checked = !!(cfg && cfg.review && cfg.review.enabled);
+        document.getElementById("challengeEnabledInput").checked = !!(cfg && cfg.challenge && cfg.challenge.enabled);
+
+        if(focusMinsInput) focusMinsInput.value = clampInt(cfg.focus.durationMins, 1, 180, 25);
+        if(practiceTitleInput) practiceTitleInput.value = String(cfg.practice.title || DEFAULT_TASK_CONFIG.practice.title);
+        if(reviewTitleInput) reviewTitleInput.value = String(cfg.review.title || DEFAULT_TASK_CONFIG.review.title);
+        if(challengeTitleInput) challengeTitleInput.value = String(cfg.challenge.title || DEFAULT_TASK_CONFIG.challenge.title);
+      }
+
+      function readTaskConfigFromUI(){
+        const focusMins = clampInt(document.getElementById("focusMinsInput").value, 1, 180, 25);
+        const practiceTitle = String(document.getElementById("practiceTitleInput").value || "").trim();
+        const reviewTitle = String(document.getElementById("reviewTitleInput").value || "").trim();
+        const challengeTitle = String(document.getElementById("challengeTitleInput").value || "").trim();
+
+        return {
+          focus: {
+            enabled: !!document.getElementById("focusEnabledInput").checked,
+            durationMins: focusMins
+          },
+          practice: {
+            enabled: !!document.getElementById("practiceEnabledInput").checked,
+            title: practiceTitle || DEFAULT_TASK_CONFIG.practice.title
+          },
+          review: {
+            enabled: !!document.getElementById("reviewEnabledInput").checked,
+            title: reviewTitle || DEFAULT_TASK_CONFIG.review.title
+          },
+          challenge: {
+            enabled: !!document.getElementById("challengeEnabledInput").checked,
+            title: challengeTitle || DEFAULT_TASK_CONFIG.challenge.title
+          }
+        };
+      }
+
+      function getEnabledTaskIdsFromConfig(cfg){
+        const ids = [];
+        if(cfg.focus.enabled) ids.push("focus");
+        if(cfg.practice.enabled) ids.push("practice");
+        if(cfg.review.enabled) ids.push("review");
+        if(cfg.challenge.enabled) ids.push("challenge");
+        return ids;
+      }
+
+      setTaskConfigUI();
+
+      document.getElementById("saveTaskConfigBtn").addEventListener("click", () => {
+        state.taskConfig = readTaskConfigFromUI();
+
+        // 禁用的任务不计入今日完成；避免用户切换配置后“已完成但看不到”
+        const enabledIds = new Set(getEnabledTaskIdsFromConfig(state.taskConfig));
+        state.doneTaskIds = state.doneTaskIds.filter(id => enabledIds.has(id));
+        if(!state.taskConfig.focus.enabled){
+          state.focusTimer = null;
+        }
+
+        persist();
+        renderAll();
+        renderToast("任务设置已保存！", "green");
+      });
+
+      // ---------------------------
+      // 事件：重置所有数据
+      // ---------------------------
+      const resetAllBtn = document.getElementById("resetAllBtn");
+      resetAllBtn.addEventListener("click", () => {
+        const ok = window.confirm("确定要重置所有数据吗？这会清空饲料、鸡的饥饿值、今日已完成任务和任务设置。");
+        if(!ok) return;
+        localStorage.removeItem(STORAGE.feed);
+        localStorage.removeItem(STORAGE.hens);
+        localStorage.removeItem(STORAGE.doneTasks);
+        localStorage.removeItem(STORAGE.lastDate);
+        localStorage.removeItem(STORAGE.taskConfig);
+        localStorage.removeItem(STORAGE.focusTimer);
+        window.location.reload();
+      });
+
+      renderAll();
+      // 专注倒计时自动刷新按钮状态（计时结束后自动允许“完成”）
+      setInterval(() => {
+        updateFocusTimerUI();
+      }, 500);
+
+      // 背景农村“会吃会叫”（纯装饰动画）
+      const villageBg = document.getElementById("villageBg");
+      const villageCalls = ["咕咕！", "啾啾～", "咯咯～", "喔喔～", "叽叽！"];
+
+      function spawnVillageBubble(){
+        if(!villageBg) return;
+        const chicks = villageBg.querySelectorAll(".vbg-chicken");
+        if(!chicks.length) return;
+        const chick = chicks[Math.floor(Math.random() * chicks.length)];
+        const rect = chick.getBoundingClientRect();
+        const bubble = document.createElement("div");
+        bubble.className = "vbg-bubble";
+        bubble.textContent = villageCalls[Math.floor(Math.random() * villageCalls.length)];
+        bubble.style.left = (rect.left + rect.width / 2) + "px";
+        bubble.style.top = (rect.top + 6) + "px";
+        villageBg.appendChild(bubble);
+        setTimeout(() => {
+          if(bubble && bubble.parentNode) bubble.parentNode.removeChild(bubble);
+        }, 1800);
+      }
+
+      function spawnVillageFood(){
+        if(!villageBg) return;
+        const chicks = villageBg.querySelectorAll(".vbg-chicken");
+        if(!chicks.length) return;
+        const chick = chicks[Math.floor(Math.random() * chicks.length)];
+        const rect = chick.getBoundingClientRect();
+        const food = document.createElement("div");
+        food.className = "vbg-food";
+        food.textContent = "🌾";
+        food.style.left = (rect.left + rect.width / 2) + "px";
+        food.style.top = (rect.top + rect.height - 6) + "px";
+        villageBg.appendChild(food);
+        setTimeout(() => {
+          if(food && food.parentNode) food.parentNode.removeChild(food);
+        }, 950);
+      }
+
+      setInterval(() => {
+        spawnVillageFood();
+        if(Math.random() < 0.55) spawnVillageBubble();
+      }, 2200);
+    })();
+  </script>
+</body>
+</html>
